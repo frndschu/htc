@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Video</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        form { display: flex; flex-direction: column; max-width: 500px; }
+        label { margin-top: 10px; font-weight: bold; }
+        input, textarea { margin-top: 5px; padding: 8px; font-size: 14px; }
+        button { margin-top: 20px; padding: 10px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>Upload Training Video</h1>
+
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <label>Title</label>
+        <input type="text" name="title" required>
+
+        <label>Comment</label>
+        <textarea name="comment" required></textarea>
+
+        <label>Tags (comma separated)</label>
+        <input type="text" name="tags">
+
+        <label>Video File</label>
+        <input type="file" name="file" accept="video/*" required>
+
+        <label>Documentation Link</label>
+        <input type="url" name="doc_link" placeholder="https://example.com/doc">
+
+        <button type="submit">Upload</button>
+    </form>
+
+</body>
+</html>

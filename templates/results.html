@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        video { display: block; margin-bottom: 10px; }
+        li { margin-bottom: 40px; list-style-type: none; }
+        a { color: blue; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h2>Search Results</h2>
+    <a href="/">Back to search</a>
+    <ul>
+        {% for v in results %}
+        <li>
+            <h3>{{ v.title }}</h3>
+
+            <video controls width="400">
+                <source src="{{ v.file_path }}">
+                Your browser does not support HTML5 video.
+            </video>
+
+            <p>{{ v.comment }}</p>
+            <p><strong>Tags:</strong> {{ v.tags }}</p>
+            <p><em>Uploaded: {{ v.created_at }}</em></p>
+
+            {% if v.doc_link %}
+            <p><a href="{{ v.doc_link }}" target="_blank">Related Documentation</a></p>
+            {% endif %}
+
+            <a href="{{ v.file_path }}" download>Download Video</a>
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

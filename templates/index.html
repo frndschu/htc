@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HTC Video Search</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        #logo { margin-bottom: 40px; font-size: 32px; font-weight: bold; }
+        input[type="text"] { 
+            width: 400px; 
+            padding: 12px; 
+            font-size: 18px; 
+            border-radius: 25px; 
+            border: 1px solid #ccc; 
+        }
+        button { 
+            margin-top: 20px; 
+            padding: 10px 20px; 
+            font-size: 16px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="logo">HowToCenter</div>
+
+<!-- Top-right Admin button -->
+<div style="position: absolute; top: 10px; right: 10px;">
+    <a href="/upload" target="_blank">
+        <button style="padding: 8px 16px; font-size: 14px;">Admin</button>
+    </a>
+</div>
+
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search training videos…">
+        <br>
+        <button type="submit">Search</button>
+    </form>
+
+</body>
+</html>
