@@ -3,49 +3,305 @@
 <head>
     <title>HTC Video Search</title>
     <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
+        /* Base styles */
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            background-color: #f5f5f5;
+            margin: 0;
+        }
+
+        /* Banner container */
+        #banner-container {
+            width: 100%;
+            height: 300px; /* adjust height */
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        /* Search box */
+        #search-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        #search-container input[type="text"] {
+            width: 400px;
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            margin-right: 8px;
+        }
+        #search-container button {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Admin button */
+        #admin-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        /* Result list */
+        ul { padding: 0; }
+        li {
+            list-style: none;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            overflow: hidden;
+        }
+
+        /* Result row */
+        .result-row {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 6px 10px;
+            transition: background-color 0.3s ease;
+        }
+        .result-row:hover { background-color: #e6f2ff; }
+
+        /* Reduce line height for the text inside the row */
+        .result-summary, 
+        .result-comment,
+        .result-date {
+            margin: 0;                
+            line-height: 0.5;         
+            padding: 0;
+        }
+
+        /* Minimalist left toggle */
+        .btn-toggle {
+            width: 10px; 
+            display: flex;
             align-items: center; 
-            height: 100vh; 
-            margin: 0; 
+            justify-content: center; 
+            margin-right: 10px;
+            cursor: pointer;
+            color: #faaa31; 
+            flex-shrink: 0;
+            transition: transform 0.5s ease, background-color 0.3s ease;
         }
-        #logo { margin-bottom: 40px; font-size: 32px; font-weight: bold; }
-        input[type="text"] { 
-            width: 400px; 
-            padding: 12px; 
-            font-size: 18px; 
-            border-radius: 25px; 
-            border: 1px solid #ccc; 
+
+        /* Tableau-inspired colors for toggle */
+        .toggle-icon {
+            font-size: 40px;
+            transition: transform 0.3s ease, color 0.3s ease;
         }
-        button { 
-            margin-top: 20px; 
-            padding: 10px 20px; 
-            font-size: 16px; 
-            border-radius: 8px; 
-            cursor: pointer; 
+        
+        /* Toggle when expanded (X) */
+        .btn-toggle.expanded .toggle-icon {
+            font-weight: bold;
+            content: "X"; 
+            color: #1F77B4; 
+            transform: rotate(360deg); 
         }
+
+        /* Result summary */
+        .result-summary-title {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .result-summary, .short-comment {
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        /* Details section */
+        .details {
+            display: none;
+            padding: 6px 34px;
+            border-top: 1px dashed #ccc;
+            font-size: 12px;
+        }
+
+        /* Action buttons inside details */
+        .action-btn {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            margin-right: 4px;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+        .btn-doc { background-color: #FF7F0E; }
+        .btn-download { background-color: #2CA02C; }
+        .btn-report { background-color: #D62728; }
+        .btn-video { background-color: #1F77B4; }
+
+        /* Video modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 16px;
+            border-radius: 6px;
+            max-width: 80%;
+            max-height: 80%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal video { max-width: 100%; max-height: 100%; }
+        .close-btn {
+            align-self: flex-end;
+            cursor: pointer;
+            font-weight: bold;
+            color: #D62728;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
     </style>
 </head>
 <body>
 
-    <div id="logo">HowToCenter</div>
+    <!-- Admin -->
+    <a href="/upload" target="_blank"><button id="admin-btn">Admin</button></a>
 
-<!-- Top-right Admin button -->
-<div style="position: absolute; top: 10px; right: 10px;">
-    <a href="/upload" target="_blank">
-        <button style="padding: 8px 16px; font-size: 14px;">Admin</button>
-    </a>
-</div>
+    <!-- Banner container -->
+    <!-- Banner wrapper with overlay -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <div id="banner-wrapper" style="position: relative; width:100%; height:300px; overflow:hidden;">
+        <div id="banner-container"></div> <!-- your banner HTML/JS will still load here -->
+        <div id="banner-overlay" style="
+            position:absolute; 
+            top:50%; 
+            left:50%; 
+            transform: translate(-50%, -50%); 
+            color:white; 
+            font-size:86px; 
+            font-weight:bold; 
+            font-family:'Roboto', sans-serif; /* Google-style font */
+            text-shadow: 0 0 10px rgba(0,0,0,0.7);
+            z-index:1;
+            pointer-events:none;
+            text-align:center;
+        ">
+            HowTo-Hub
+        </div>
+    </div>
+
+   
 
 
-    <form action="/search" method="get">
-        <input type="text" name="q" placeholder="Search training videos…">
-        <br>
-        <button type="submit">Search</button>
-    </form>
+    <!-- Search -->
+    <div id="search-container">
+        <form action="/search" method="get">
+            <input type="text" name="q" placeholder="Search training videos…" value="{{ q | default('') }}">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if results %}
+    <ul>
+        {% for v in results %}
+        <li>
+            <div class="result-row" onclick="toggleDetails({{ v.id }}, this)">
+                <div class="btn-toggle"><span class="toggle-icon">○</span></div>
+                <div class="result-summary">
+                    <strong class="result-summary-title">{{ v.title | truncate(15) }}</strong>
+                    <p class="short-comment"><em>Comments: {{ v.comment | truncate(60) }}</em></p>
+                </div>
+            </div>
+            <div class="details" id="details-{{ v.id }}">
+                <p><strong>Tags:</strong> {{ v.tags }}</p>
+                <p><em>Uploaded: {{ v.created_at }}</em></p>
+                {% if v.doc_link %}
+                <button class="action-btn btn-doc" onclick="window.open('{{ v.doc_link }}', '_blank')">Documentation</button>
+                {% endif %}
+                <button class="action-btn btn-download" onclick="window.open('/download/{{ v.id }}', '_blank')">Download</button>
+                <button class="action-btn btn-report" onclick="window.open('/report/{{ v.id }}', '_blank')">Report Issue</button>
+                <button class="action-btn btn-video" onclick="openVideo('{{ v.file_path }}')">Watch Video</button>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No results found</p>
+    {% endif %}
+
+    <!-- Video Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeVideo()">&times;</span>
+            <video id="modalVideo" controls></video>
+        </div>
+    </div>
+
+<script>
+function toggleDetails(id, row) {
+    const el = document.getElementById(`details-${id}`);
+    const toggle = row.querySelector(".btn-toggle");
+    const icon = row.querySelector(".toggle-icon");
+
+    const isExpanded = el.style.display === "block";
+    if(isExpanded){
+        el.style.display = "none";
+        icon.textContent = "○";
+        toggle.classList.remove("expanded");
+    } else {
+        el.style.display = "block";
+        icon.textContent = "×";
+        toggle.classList.add("expanded");
+    }
+}
+
+function openVideo(src) {
+    const modal = document.getElementById("videoModal");
+    const video = document.getElementById("modalVideo");
+    video.src = "/static/videos/" + src;
+    modal.style.display = "flex";
+    video.play();
+}
+
+function closeVideo() {
+    const modal = document.getElementById("videoModal");
+    const video = document.getElementById("modalVideo");
+    video.pause();
+    video.src = "";
+    modal.style.display = "none";
+}
+
+// Randomly select banner on page load
+window.addEventListener('DOMContentLoaded', () => {
+    const bannerContainer = document.getElementById('banner-container');
+    const banners = ['/banner_test.html', '/banner_test_matrix.html'];
+    const selectedBanner = banners[Math.floor(Math.random() * banners.length)];
+
+    const iframe = document.createElement('iframe');
+    iframe.src = selectedBanner;
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = 'none';
+    iframe.style.pointerEvents = 'none'; // clicks pass through
+    bannerContainer.appendChild(iframe);
+});
+</script>
 
 </body>
 </html>

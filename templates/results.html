@@ -3,36 +3,227 @@
 <head>
     <title>Search Results</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        video { display: block; margin-bottom: 10px; }
-        li { margin-bottom: 40px; list-style-type: none; }
-        a { color: blue; text-decoration: none; }
+        /* Base styles */
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            background-color: #f5f5f5;
+            margin: 30px;
+        }
+
+        ul { padding: 0; }
+        li { list-style: none; margin-bottom: 20px; border-radius: 6px; background-color: #fff; border: 1px solid #ccc; overflow: hidden; }
+
+        
+        /* Result row */
+
+         .result-summary-title {
+            font-size: 14px;   /* Title size */
+            font-weight: bold; /* Make it bold */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .result-row {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: background-color 0.3s ease;
+            margin-bottom: 2px
+        }
+
+        
+        .result-row:hover {
+            background-color: #e6f2ff;
+        }
+
+        /* Reduce line height for the text inside the row */
+        .result-summary, 
+        .result-comment,
+        .result-date {
+            margin: 0;                /* remove default margins */
+            line-height: 0.5;         /* tighter line spacing */
+            padding: 0;
+        }
+       
+
+        /* Minimalist left toggle */
+        .btn-toggle {
+            width: 10px; /* fixed width for alignment */
+            display: flex;
+            align-items: center; /* vertically center */
+            justify-content: center; /* horizontally center */
+            margin-right: 10px;
+            cursor: pointer;
+            color: #faaa31; /* orange for active/expanded */
+            flex-shrink: 0;
+            transition: transform 0.5s ease, background-color 0.3s ease;
+        }
+
+        /* Tableau-inspired colors for toggle */
+        .toggle-icon {
+            font-size: 40px;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Toggle when expanded (X) */
+        .btn-toggle.expanded .toggle-icon {
+            font-weight: bold;
+            content: "X"; /* JS changes innerText as well */
+            color: #1F77B4; /* orange for active/expanded */
+            transform: rotate(360deg); /* spinning effect on expand */
+        }
+        /* Details */
+        .details {
+            display: none;
+            padding: 10px 34px; /* indent to align with text */
+            border-top: 1px dashed #ccc;
+        }
+
+        /* Buttons inside details */
+        .action-btn {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+
+        .btn-back { background-color: #1F77B4; }
+        .btn-doc { background-color: #FF7F0E; }
+        .btn-download { background-color: #2CA02C; }
+        .btn-report { background-color: #D62728; }
+
+        /* Video popup */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 6px;
+            max-width: 80%;
+            max-height: 80%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal video {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .close-btn {
+            align-self: flex-end;
+            cursor: pointer;
+            font-weight: bold;
+            color: #D62728;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
     </style>
+    <!-- Font Awesome CDN -->
+
+
 </head>
 <body>
-    <h2>Search Results</h2>
-    <a href="/">Back to search</a>
+
+    <button class="action-btn btn-back" onclick="window.location='/'">Back to Search</button>
+    <h2>THC Results</h2>
+
     <ul>
         {% for v in results %}
         <li>
-            <h3>{{ v.title }}</h3>
+            <div class="result-row" onclick="toggleDetails({{ v.id }}, this)">
+            <!-- Left minimalist toggle -->
+            <div class="btn-toggle">
+                <span class="toggle-icon">○</span>
+            </div>
+                <!--summary content-->
+                <div class="result-summary">
+                <strong class="result-summary-title">{{ v.title | truncate(15)  }}</strong>
+                <p class="short-comment"><em>Comments: {{ v.comment | truncate(60) }}</em></p> <!-- show first 80 chars -->
+            </div>
+        </div>
 
-            <video controls width="400">
-                <source src="{{ v.file_path }}">
-                Your browser does not support HTML5 video.
-            </video>
+            <div class="details" id="details-{{ v.id }}">
+                <p><strong>Tags:</strong> {{ v.tags }}</p>
+                <p><em>Uploaded: {{ v.created_at }}</em></p>
 
-            <p>{{ v.comment }}</p>
-            <p><strong>Tags:</strong> {{ v.tags }}</p>
-            <p><em>Uploaded: {{ v.created_at }}</em></p>
+                {% if v.doc_link %}
+                <button class="action-btn btn-doc" onclick="window.open('{{ v.doc_link }}', '_blank')">Related Documentation</button>
+                {% endif %}
 
-            {% if v.doc_link %}
-            <p><a href="{{ v.doc_link }}" target="_blank">Related Documentation</a></p>
-            {% endif %}
-
-            <a href="{{ v.file_path }}" download>Download Video</a>
+                <button class="action-btn btn-download" onclick="window.open('/download/{{ v.id }}', '_blank')">Download</button>
+                <button class="action-btn btn-report" onclick="window.open('/report/{{ v.id }}', '_blank')">Report Issue</button>
+                <button class="action-btn btn-back" onclick="openVideo('{{ v.file_path }}')">Repro Video</button>
+            </div>
         </li>
         {% endfor %}
     </ul>
+
+    <!-- Video Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeVideo()">&times;</span>
+            <video id="modalVideo" controls></video>
+        </div>
+    </div>
+
+<script>
+function toggleDetails(id, row) {
+    const el = document.getElementById(`details-${id}`);
+    const toggle = row.querySelector(".btn-toggle");
+    const icon = row.querySelector(".toggle-icon");
+
+    const isExpanded = el.style.display === "block";
+
+    if (isExpanded) {
+        el.style.display = "none";
+        icon.textContent = "○";
+        toggle.classList.remove("expanded");
+    } else {
+        el.style.display = "block";
+        icon.textContent = "×";
+        toggle.classList.add("expanded");
+    }
+}
+
+function openVideo(src) {
+    const modal = document.getElementById("videoModal");
+    const video = document.getElementById("modalVideo");
+    video.src = "/static/videos/" + src;
+    modal.style.display = "flex";
+    video.play();
+}
+
+function closeVideo() {
+    const modal = document.getElementById("videoModal");
+    const video = document.getElementById("modalVideo");
+    video.pause();
+    video.src = "";
+    modal.style.display = "none";
+}
+</script>
+
 </body>
 </html>

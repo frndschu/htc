@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Tableau Banner - Random Start Sizes</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #ffffff;
+    overflow: hidden;
+    font-family: sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .banner {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+  }
+
+  .layer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .plus {
+    position: absolute;
+    display: inline-block;
+    font-weight: bold;
+    transform-origin: center center;
+    animation-name: carbonZoomRotatePulse;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+
+  @keyframes carbonZoomRotatePulse {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    15% {
+      transform: scale(6) rotate(0deg); /* zoom in to 600% */
+    }
+    40% {
+      transform: scale(6) rotate(360deg); /* rotate 360deg */
+    }
+    70% {
+      transform: scale(1) rotate(180deg); /* zoom out */
+    }
+    80% {
+      transform: scale(1.2) rotate(180deg); /* heartbeat up */
+    }
+    90% {
+      transform: scale(1) rotate(360deg); /* heartbeat down */
+    }
+    100% {
+      transform: scale(1) rotate(360deg); /* reset */
+    }
+  }
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+
+<script>
+const banner = document.getElementById('banner');
+
+const layersConfig = [
+  { count: 22, size: 24, opacity: 0.4, duration: 12 },
+  { count: 38, size: 9, opacity: 0.6, duration: 9 },
+  { count: 16, size: 16, opacity: 0.3, duration: 15 },
+  { count: 45, size: 12, opacity: 0.8, duration: 6 },
+  { count: 30, size: 6,  duration: 11 }
+];
+
+const tableauColors = ['#00a1e0', '#f5b800', '#6ec664', '#e14c3d', '#8e44ad'];
+
+layersConfig.forEach(layer => {
+  const layerDiv = document.createElement('div');
+  layerDiv.classList.add('layer');
+
+  for (let i = 0; i < layer.count; i++) {
+    const plus = document.createElement('span');
+    plus.classList.add('plus');
+    plus.textContent = '+';
+
+    // Random starting scale for font-size itself
+    const startScale = 0.5 + Math.random() * 1.0; // 0.5 - 1.5
+    plus.style.fontSize = (layer.size * startScale) + 'px';
+
+    plus.style.opacity = layer.opacity;
+    plus.style.left = (Math.random() * 100) + '%';
+    plus.style.top = (Math.random() * 100) + '%';
+    plus.style.color = tableauColors[Math.floor(Math.random() * tableauColors.length)];
+
+    // Random animation duration
+    const dur = layer.duration + Math.random() * 3;
+    plus.style.animationDuration = `${dur}s`;
+
+    // Random delay
+    plus.style.animationDelay = `${Math.random() * dur}s`;
+
+    layerDiv.appendChild(plus);
+    // Random start in the animation (negative delay) so it appears partially zoomed
+    plus.style.animationDelay = `${-Math.random() * dur}s`;
+  }
+
+  banner.appendChild(layerDiv);
+});
+</script>
+</body>
+</html>
